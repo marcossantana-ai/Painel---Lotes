@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Painel de Lotes · Produção</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap');
+
+:root {
+  --bg: #F5F4F0;
+  --bg2: #EEECEA;
+  --bg3: #E4E2DE;
+  --border: #D5D3CF;
+  --text: #1A1918;
+  --text2: #6B6966;
+  --text3: #9B9894;
+  --prior: #C8321A;
+  --prior-bg: #FDF0ED;
+  --prior-border: #F0B4A8;
+  --d1: #B06010;
+  --d1-bg: #FDF5ED;
+  --d1-border: #F0CFA0;
+  --wait: #5A7A5A;
+  --wait-bg: #EFF5EF;
+  --wait-border: #AECBAE;
+  --blue: #1A4A8A;
+  --blue-bg: #EDF2FA;
+  --blue-border: #A8C0E8;
+  --accent: #C8321A;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'IBM Plex Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  min-height: 100vh;
+}
+
+/* HEADER */
+.header {
+  background: var(--text);
+  color: var(--bg);
+  padding: 1.25rem 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.header-left h1 { font-size: 18px; font-weight: 600; letter-spacing: -.01em; }
+.header-left p { font-size: 12px; color: #9B9894; margin-top: 2px; font-family: 'IBM Plex Mono', monospace; }
+.import-btn {
+  background: var(--accent);
+  color: white;
+  border: none;
+  padding: 8px 18px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 13px;
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-weight: 500;
+  transition: opacity .15s;
+}
+.import-btn:hover { opacity: .85; }
+
+/* UPLOAD */
+.upload-section {
+  padding: 3rem 2rem;
+  text-align: center;
+}
+.upload-zone {
+  border: 1.5px dashed var(--border);
+  border-radius: 8px;
+  padding: 3rem 2rem;
+  cursor: pointer;
+  max-width: 500px;
+  margin: 0 auto;
+  transition: background .15s;
+}
+.upload-zone:hover { background: var(--bg2); }
+.upload-zone h3 { font-size: 16px; font-weight: 500; margin-bottom: 6px; }
+.upload-zone p { font-size: 13px; color: var(--text2); }
+.upload-icon { font-size: 32px; margin-bottom: 12px; }
+
+/* MAIN */
+.main { padding: 1.5rem 2rem; display: none; }
+
+/* METRICS */
+.metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-bottom: 1.5rem; }
+.metric { background: white; border: 0.5px solid var(--border); border-radius: 6px; padding: .75rem 1rem; }
+.metric-label { font-size: 11px; color: var(--text2); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 4px; }
+.metric-val { font-size: 24px; font-weight: 600; font-family: 'IBM Plex Mono', monospace; }
+.metric-sub { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+/* TABS */
+.tabs { display: flex; gap: 4px; margin-bottom: 1rem; border-bottom: 0.5px solid var(--border); padding-bottom: 0; }
+.tab {
+  padding: 7px 16px;
+  font-size: 13px;
+  cursor: pointer;
+  color: var(--text2);
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  transition: color .15s;
+  font-weight: 400;
+}
+.tab:hover { color: var(--text); }
+.tab.active { color: var(--text); border-bottom-color: var(--accent); font-weight: 500; }
+
+/* FILTERS */
+.filters { display: flex; gap: 8px; margin-bottom: 1rem; flex-wrap: wrap; }
+.filters input, .filters select {
+  padding: 6px 10px;
+  border: 0.5px solid var(--border);
+  border-radius: 4px;
+  font-size: 13px;
+  background: white;
+  color: var(--text);
+  font-family: 'IBM Plex Sans', sans-serif;
+  outline: none;
+}
+.filters input { flex: 1; min-width: 150px; }
+.filters input:focus, .filters select:focus { border-color: var(--text2); }
+
+/* TABLE */
+.panel { display: none; }
+.panel.active { display: block; }
+.table-wrap { overflow-x: auto; background: white; border: 0.5px solid var(--border); border-radius: 6px; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th {
+  text-align: left; padding: 8px 12px;
+  border-bottom: 0.5px solid var(--border);
+  color: var(--text2); font-weight: 500;
+  background: var(--bg2);
+  font-size: 11px; text-transform: uppercase; letter-spacing: .05em;
+  cursor: pointer; white-space: nowrap;
+  user-select: none;
+}
+th:hover { color: var(--text); }
+td { padding: 8px 12px; border-bottom: 0.5px solid var(--bg3); vertical-align: middle; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: var(--bg); }
+
+.sep-row td {
+  background: var(--bg2) !important;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text2);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  padding: 5px 12px;
+  border-bottom: 0.5px solid var(--border);
+}
+
+/* BADGES */
+.badge {
+  display: inline-block; padding: 2px 8px;
+  border-radius: 3px; font-size: 11px; font-weight: 600;
+  letter-spacing: .02em;
+}
+.b-p { background: var(--prior-bg); color: var(--prior); border: 0.5px solid var(--prior-border); }
+.b-d1 { background: var(--d1-bg); color: var(--d1); border: 0.5px solid var(--d1-border); }
+.b-w { background: var(--wait-bg); color: var(--wait); border: 0.5px solid var(--wait-border); }
+.b-d2 { background: var(--blue-bg); color: var(--blue); border: 0.5px solid var(--blue-border); }
+
+.chip-ml {
+  display: inline-block; padding: 2px 7px;
+  border-radius: 3px; font-size: 12px;
+  font-family: 'IBM Plex Mono', monospace;
+  background: var(--blue-bg); color: var(--blue);
+  border: 0.5px solid var(--blue-border);
+  font-weight: 500;
+}
+.chip-shape {
+  display: inline-block; padding: 1px 7px;
+  border-radius: 3px; font-size: 11px;
+  background: var(--bg2); color: var(--text2);
+  border: 0.5px solid var(--border);
+}
+.lote-code {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px; font-weight: 500;
+  letter-spacing: .03em;
+}
+
+/* PAGINATION */
+.pag { display: flex; gap: 4px; align-items: center; margin-top: 1rem; flex-wrap: wrap; }
+.pag button {
+  padding: 4px 10px;
+  border: 0.5px solid var(--border);
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 12px;
+  background: white;
+  color: var(--text);
+  font-family: 'IBM Plex Sans', sans-serif;
+}
+.pag button:hover { background: var(--bg2); }
+.pag button.act { background: var(--text); color: var(--bg); border-color: var(--text); }
+.pag-info { font-size: 12px; color: var(--text3); margin-left: 4px; }
+
+.empty { padding: 2rem; text-align: center; color: var(--text3); font-size: 13px; }
+
+@media(max-width:600px){
+  .header { padding: 1rem; }
+  .main { padding: 1rem; }
+  .filters { flex-direction: column; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <h1>Painel de Lotes</h1>
+    <p id="dataInfo">Nenhuma base carregada</p>
+  </div>
+  <label class="import-btn">📂 Importar CSV<input type="file" accept=".csv" id="csvIn" style="display:none;"></label>
+</div>
+
+<div class="upload-section" id="uploadSection">
+  <div class="upload-zone" onclick="document.getElementById('csvIn').click()">
+    <div class="upload-icon">📄</div>
+    <h3>Importe o CSV do Metabase</h3>
+    <p>Arraste ou clique para selecionar · Classifica automaticamente por data</p>
+  </div>
+</div>
+
+<div class="main" id="mainSection">
+  <div class="metrics" id="metrics"></div>
+
+  <div class="tabs">
+    <div class="tab active" onclick="showTab('todos')">Todos</div>
+    <div class="tab" onclick="showTab('prior')">Prioridade</div>
+    <div class="tab" onclick="showTab('d1')">D+1</div>
+    <div class="tab" onclick="showTab('wait')">Aguardando lote</div>
+  </div>
+
+  <div class="filters">
+    <input type="text" id="search" placeholder="Buscar lote ou shape..." oninput="applyFilters()">
+    <select id="fShape" onchange="applyFilters()"><option value="">Todos os shapes</option></select>
+    <select id="fML" onchange="applyFilters()"><option value="">Todos os ML</option></select>
+    <select id="fClass" onchange="applyFilters()">
+      <option value="">Todas as classes</option>
+      <option value="Prioridade">Prioridade</option>
+      <option value="D+1">D+1</option>
+      <option value="Aguardando">Aguardando</option>
+    </select>
+  </div>
+
+  <div id="tab-todos" class="panel active">
+    <div class="table-wrap">
+      <table><thead><tr>
+        <th onclick="srt('lote')">Lote</th>
+        <th onclick="srt('shape')">Shape</th>
+        <th onclick="srt('ml')">ML</th>
+        <th onclick="srt('deadline')">Deadline</th>
+        <th onclick="srt('itens')">Itens</th>
+        <th>Classificação</th>
+      </tr></thead>
+      <tbody id="body-todos"></tbody></table>
+    </div>
+    <div class="pag" id="pag"></div>
+  </div>
+
+  <div id="tab-prior" class="panel">
+    <div class="table-wrap" id="body-prior"></div>
+  </div>
+  <div id="tab-d1" class="panel">
+    <div class="table-wrap" id="body-d1"></div>
+  </div>
+  <div id="tab-wait" class="panel">
+    <div class="table-wrap" id="body-wait"></div>
+  </div>
+</div>
+
+<script>
+const MESES={jan:1,fev:2,mar:3,abr:4,mai:5,jun:6,jul:7,ago:8,set:9,out:10,nov:11,dez:12};
+let ALL=[], FILT=[], SF='deadline', SD=1, PG=1;
+const PP=60;
+
+function parseDate(s){
+  if(!s||!s.trim()) return null;
+  const p=s.replace(',','').trim().split(/\s+/);
+  if(p.length<3) return null;
+  const m=MESES[p[1].toLowerCase().substring(0,3)];
+  return m ? new Date(+p[2],m-1,+p[0]) : null;
+}
+function extractML(slug){
+  if(!slug) return '—';
+  const m=slug.replace(/ml$/,'').match(/(\d{3,4})(?:ebook)?$/);
+  return m ? m[1]+'ml' : '—';
+}
+function classify(d){
+  if(!d) return 'Aguardando';
+  const hoje=new Date(); hoje.setHours(0,0,0,0);
+  const diff=Math.round((d-hoje)/86400000);
+  if(diff<=0) return 'Prioridade';
+  if(diff===1) return 'D+1';
+  if(diff===2) return 'D+2';
+  return 'D+'+diff;
+}
+function bc(c){return c==='Prioridade'?'b-p':c==='D+1'?'b-d1':c==='D+2'?'b-d2':'b-w';}
+
+function parseCSV(text){
+  const lines=text.split('\n');
+  const hdrs=lines[0].split(',').map(h=>h.trim().replace(/^"|"$/g,''));
+  const rows=[];
+  for(let i=1;i<lines.length;i++){
+    if(!lines[i].trim()) continue;
+    const cols=[];let cur='';let inQ=false;
+    for(const ch of lines[i]){if(ch==='"'){inQ=!inQ;}else if(ch===','&&!inQ){cols.push(cur.trim());cur='';}else cur+=ch;}
+    cols.push(cur.trim());
+    const r={};hdrs.forEach((h,j)=>r[h]=cols[j]||'');
+    const dl=parseDate(r['Deadline do Lote']);
+    rows.push({lote:r['Lote']||'—',shape:r['Shape']||'—',ml:extractML(r['Slug do Material']),deadline:r['Deadline do Lote']||'—',dl,class:classify(dl),status:r['Status do Item']||'—',itens:1});
+  }
+  const map={};
+  rows.forEach(r=>{
+    const k=`${r.lote}|${r.shape}|${r.ml}`;
+    if(!map[k]) map[k]={...r}; else map[k].itens++;
+  });
+  return Object.values(map);
+}
+
+function loadData(data){
+  ALL=data; FILT=[...ALL];
+  const shapes=[...new Set(ALL.map(r=>r.shape))].sort();
+  const mls=[...new Set(ALL.map(r=>r.ml))].sort((a,b)=>parseInt(a)-parseInt(b));
+  document.getElementById('fShape').innerHTML='<option value="">Todos os shapes</option>'+shapes.map(s=>`<option>${s}</option>`).join('');
+  document.getElementById('fML').innerHTML='<option value="">Todos os ML</option>'+mls.map(m=>`<option>${m}</option>`).join('');
+  applyFilters();
+  renderTabs();
+  document.getElementById('uploadSection').style.display='none';
+  document.getElementById('mainSection').style.display='block';
+}
+
+function applyFilters(){
+  const s=document.getElementById('search').value.toLowerCase();
+  const sh=document.getElementById('fShape').value;
+  const ml=document.getElementById('fML').value;
+  const cl=document.getElementById('fClass').value;
+  FILT=ALL.filter(r=>{
+    if(s&&!r.lote.toLowerCase().includes(s)&&!r.shape.toLowerCase().includes(s)) return false;
+    if(sh&&r.shape!==sh) return false;
+    if(ml&&r.ml!==ml) return false;
+    if(cl&&r.class!==cl) return false;
+    return true;
+  });
+  doSort(); PG=1;
+  renderMetrics(); renderMain();
+}
+
+function srt(f){if(SF===f)SD=-SD;else{SF=f;SD=1;}applyFilters();}
+
+function doSort(){
+  FILT.sort((a,b)=>{
+    let va=a[SF],vb=b[SF];
+    if(SF==='itens'){va=+a.itens;vb=+b.itens;}
+    if(SF==='deadline'){va=a.dl||new Date(9999,0,1);vb=b.dl||new Date(9999,0,1);}
+    if(va<vb) return -SD; if(va>vb) return SD; return 0;
+  });
+}
+
+function renderMetrics(){
+  const p=ALL.filter(r=>r.class==='Prioridade');
+  const d=ALL.filter(r=>r.class==='D+1');
+  const w=ALL.filter(r=>r.class==='Aguardando');
+  document.getElementById('metrics').innerHTML=`
+    <div class="metric"><div class="metric-label">Total lotes</div><div class="metric-val">${ALL.length}</div><div class="metric-sub">${ALL.reduce((s,r)=>s+r.itens,0)} itens</div></div>
+    <div class="metric"><div class="metric-label">Prioridade</div><div class="metric-val" style="color:var(--prior);">${p.length}</div><div class="metric-sub">${p.reduce((s,r)=>s+r.itens,0)} itens</div></div>
+    <div class="metric"><div class="metric-label">D+1</div><div class="metric-val" style="color:var(--d1);">${d.length}</div><div class="metric-sub">${d.reduce((s,r)=>s+r.itens,0)} itens</div></div>
+    <div class="metric"><div class="metric-label">Aguardando</div><div class="metric-val" style="color:var(--wait);">${w.length}</div><div class="metric-sub">${w.reduce((s,r)=>s+r.itens,0)} itens</div></div>
+  `;
+}
+
+function groupSort(data){
+  return [...data].sort((a,b)=>{
+    const ga=a.shape+'|'+parseInt(a.ml), gb=b.shape+'|'+parseInt(b.ml);
+    if(ga<gb) return -1; if(ga>gb) return 1;
+    if(a.dl&&b.dl) return a.dl-b.dl; return 0;
+  });
+}
+
+function buildTable(data){
+  if(!data.length) return '<div class="empty">Nenhum lote encontrado.</div>';
+  let html=`<table><thead><tr><th>Lote</th><th>Shape</th><th>ML</th><th>Deadline</th><th>Itens</th><th>Classificação</th></tr></thead><tbody>`;
+  let last='';
+  groupSort(data).forEach(r=>{
+    const g=r.shape+'|'+r.ml;
+    if(g!==last){html+=`<tr class="sep-row"><td colspan="6">${r.shape} · ${r.ml}</td></tr>`;last=g;}
+    html+=`<tr>
+      <td><span class="lote-code">${r.lote}</span></td>
+      <td><span class="chip-shape">${r.shape}</span></td>
+      <td><span class="chip-ml">${r.ml}</span></td>
+      <td>${r.deadline}</td>
+      <td><b>${r.itens}</b></td>
+      <td><span class="badge ${bc(r.class)}">${r.class}</span></td>
+    </tr>`;
+  });
+  return html+'</tbody></table>';
+}
+
+function renderMain(){
+  const sorted=groupSort(FILT);
+  const page=sorted.slice((PG-1)*PP,PG*PP);
+  let last='';let html='';
+  page.forEach(r=>{
+    const g=r.shape+'|'+r.ml;
+    if(g!==last){html+=`<tr class="sep-row"><td colspan="6">${r.shape} · ${r.ml}</td></tr>`;last=g;}
+    html+=`<tr>
+      <td><span class="lote-code">${r.lote}</span></td>
+      <td><span class="chip-shape">${r.shape}</span></td>
+      <td><span class="chip-ml">${r.ml}</span></td>
+      <td>${r.deadline}</td>
+      <td><b>${r.itens}</b></td>
+      <td><span class="badge ${bc(r.class)}">${r.class}</span></td>
+    </tr>`;
+  });
+  document.getElementById('body-todos').innerHTML=html;
+  const tot=Math.ceil(FILT.length/PP);
+  let pag='';
+  if(tot>1){
+    if(PG>1) pag+=`<button onclick="gp(${PG-1})">‹</button>`;
+    for(let i=Math.max(1,PG-2);i<=Math.min(tot,PG+2);i++) pag+=`<button class="${i===PG?'act':''}" onclick="gp(${i})">${i}</button>`;
+    if(PG<tot) pag+=`<button onclick="gp(${PG+1})">›</button>`;
+  }
+  pag+=`<span class="pag-info">${FILT.length} lotes · ${FILT.reduce((s,r)=>s+r.itens,0)} itens</span>`;
+  document.getElementById('pag').innerHTML=pag;
+}
+
+function gp(p){PG=p;renderMain();}
+
+function renderTabs(){
+  document.getElementById('body-prior').innerHTML=buildTable(ALL.filter(r=>r.class==='Prioridade'));
+  document.getElementById('body-d1').innerHTML=buildTable(ALL.filter(r=>r.class==='D+1'));
+  document.getElementById('body-wait').innerHTML=buildTable(ALL.filter(r=>r.class==='Aguardando'));
+}
+
+function showTab(t){
+  document.querySelectorAll('.tab').forEach((el,i)=>el.classList.toggle('active',['todos','prior','d1','wait'][i]===t));
+  ['todos','prior','d1','wait'].forEach(id=>document.getElementById('tab-'+id).classList.toggle('active',id===t));
+}
+
+document.getElementById('csvIn').addEventListener('change',function(e){
+  const f=e.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=ev=>{
+    const data=parseCSV(ev.target.result);
+    const hoje=new Date().toLocaleDateString('pt-BR');
+    document.getElementById('dataInfo').textContent='Base: '+f.name+' · atualizado '+hoje;
+    loadData(data);
+  };
+  r.readAsText(f,'UTF-8');
+});
+
+const dz=document.getElementById('uploadSection');
+dz.addEventListener('dragover',e=>{e.preventDefault();});
+dz.addEventListener('drop',e=>{
+  e.preventDefault();
+  const f=e.dataTransfer.files[0];
+  if(f){document.getElementById('csvIn').files=e.dataTransfer.files;document.getElementById('csvIn').dispatchEvent(new Event('change'));}
+});
+</script>
+</body>
+</html>
